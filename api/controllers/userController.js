@@ -1,80 +1,97 @@
 import * as userService from "../services/userService.js";
-import { validUserData } from "../utils/validations.js";
 
-export const getUsers = (req, res) => {
-  const users = userService.getUsers();
-  const { sort, search } = req.query;
+export const getUsers = async (req, res) => {
+  try {
+    const users = userService.getUsers();
+    const { sort, search } = req.query;
 
-  if (sort === "asc") {
-    users.sort((a, b) => a.name.localeCompare(b.name));
-  } else if (sort === "desc") {
-    users.sort((a, b) => b.name.localeCompare(a.name));
+    if (sort === "asc") {
+      users.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === "desc") {
+      users.sort((a, b) => b.name.localeCompare(a.name));
+    }
+
+    if (search) {
+      const searchLower = search.toLowerCase();
+      users = users.filter((user) =>
+        user.name.toLowerCase().includes(searchLower),
+      );
+    }
+
+    return res.status(200).send({ users });
+  } catch (error) {
+    return res.status(500).send({ message: "Error fetching users" });
   }
-
-  if (search) {
-    const searchLower = search.toLowerCase();
-    users = users.filter((user) =>
-      user.name.toLowerCase().includes(searchLower),
-    );
-  }
-
-  return res.status(200).send({ users });
 };
 
 export const getUserStats = (req, res) => {
-  return res.status(200).send(userService.getUserStats());
+  try {
+    return res.status(200).send(userService.getUserStats());
+  } catch (error) {
+    return res.status(500).send({ message: "Error fetching user stats" });
+  }
 };
 
 export const createUser = async (req, res) => {
-  const { name, email } = req.body;
-  const userData = validUserData(name, email);
-  if (!userData) {
-    return res.status(400).send({ message: "Invalid user data" });
-  }
-  const newUser = userService.createUser(userData);
+  try {
+    const { name, email } = req.body;
+    const newUser = userService.createUser(name, email);
+    if (!newUser) {
+      return res.status(400).send({ message: "Invalid user data" });
+    }
 
-  return res.status(201).send({ user: newUser });
+    return res.status(201).send({ user: newUser });
+  } catch (error) {
+    return res.status(500).send({ message: "Error creating user" });
+  }
 };
 
 export const updateUser = async (req, res) => {
-  const { name, email, active } = req.body;
-  const { id } = req.params;
+  try {
+    const { name, email, active } = req.body;
+    const { id } = req.params;
 
-  const userData = validUserData(name, email, active);
-  if (!userData) {
-    return res.status(400).send({ message: "Invalid user data" });
+    const updatedUser = userService.updateUser(id, name, email, active);
+
+    if (!updatedUser) {
+      return res.status(404).send({ message: "User not found" });
+    }
+
+    return res.status(200).send({ user: updatedUser });
+  } catch (error) {
+    return res.status(500).send({ message: "Error updating user" });
   }
-
-  const updatedUser = userService.updateUser(id, userData);
-
-  if (!updatedUser) {
-    return res.status(404).send({ message: "User not found" });
-  }
-
-  return res.status(200).send({ user: updatedUser });
 };
 
 export const toggleActiveUser = async (req, res) => {
-  const { active } = req.body;
-  const { id } = req.params;
+  try {
+    const { active } = req.body;
+    const { id } = req.params;
 
-  const updatedUser = userService.toggleActiveUser(id, active);
+    const updatedUser = userService.toggleActiveUser(id, active);
 
-  if (!updatedUser) {
-    return res.status(404).send({ message: "User not found" });
+    if (!updatedUser) {
+      return res.status(404).send({ message: "User not found" });
+    }
+
+    return res.status(200).send({ user: updatedUser });
+  } catch (error) {
+    return res.status(500).send({ message: "Error updating user" });
   }
-
-  return res.status(200).send({ user: updatedUser });
 };
 
 export const deleteUser = async (req, res) => {
-  const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-  const isDeleted = userService.deleteUser(id);
+    const isDeleted = userService.deleteUser(id);
 
-  if (!isDeleted) {
-    return res.status(404).send({ message: "User not found" });
+    if (!isDeleted) {
+      return res.status(404).send({ message: "User not found" });
+    }
+
+    return res.status(200).send({ message: "User deleted" });
+  } catch (error) {
+    return res.status(500).send({ message: "Error deleting user" });
   }
-
-  return res.status(200).send({ message: "User deleted" });
 };

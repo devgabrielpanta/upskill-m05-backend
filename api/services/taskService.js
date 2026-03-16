@@ -1,4 +1,3 @@
-// Cria um array tasks com objetos: id, title, category, completed, responsableName, completedAt.
 const taskList = [
   {
     id: 1,
@@ -18,8 +17,43 @@ const taskList = [
   },
 ];
 
-export const getTasks = () => {
-  return taskList;
+export const getTasks = (
+  params = {
+    sort: null,
+    search: null,
+    done: null,
+  },
+) => {
+  let tasks = [...taskList];
+
+  if (params.search) {
+    const searchLower = params.search.toLowerCase();
+    tasks = tasks.filter((task) =>
+      task.title.toLowerCase().includes(searchLower),
+    );
+  }
+
+  switch (params.sort) {
+    case "desc":
+      tasks.sort((a, b) => b.title.localeCompare(a.title));
+      break;
+    default:
+      tasks.sort((a, b) => a.title.localeCompare(b.title));
+      break;
+  }
+
+  switch (params.done) {
+    case "true":
+      tasks = tasks.filter((task) => task.completed === true);
+      break;
+    case "false":
+      tasks = tasks.filter((task) => task.completed === false);
+      break;
+    default:
+      break;
+  }
+
+  return tasks;
 };
 
 export const getTaskStats = () => {

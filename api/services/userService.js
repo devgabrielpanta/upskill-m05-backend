@@ -1,3 +1,5 @@
+import { validUserData } from "../utils/validations.js";
+
 const userList = [
   {
     id: 1,
@@ -41,19 +43,20 @@ export const getUserStats = () => {
   return stats;
 };
 
-export const createUser = (data) => {
-  const { name, email } = data;
-  if (!name || !email) {
+export const createUser = (name, email) => {
+  const userData = validUserData(name, email);
+  if (!userData) {
     return null;
   }
-  const newUser = { id: userList.length + 1, name, email, active: true };
+  const newUser = { id: userList.length + 1, ...userData };
   userList.push(newUser);
   return newUser;
 };
 
-export const updateUser = (id, data) => {
+export const updateUser = (id, name, email, active) => {
   const { name, email, active } = data;
-  if (!name || !email || typeof active !== "boolean") {
+  const userData = validUserData(name, email, active);
+  if (!userData) {
     return null;
   }
   const userIndex = userList.findIndex((user) => user.id === parseInt(id));
