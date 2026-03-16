@@ -1,16 +1,61 @@
-const userList = [];
+const userList = [
+  {
+    id: 1,
+    name: "John Doe",
+    email: "john.doe@example.com",
+    active: true,
+  },
+  {
+    id: 2,
+    name: "Jane Smith",
+    email: "jane.smith@example.com",
+    active: false,
+  },
+];
+
+export const getUserById = (id) => {
+  return userList.find((user) => user.id === parseInt(id)) || null;
+};
 
 export const getUsers = () => {
   return userList;
 };
 
-export const createUser = (name, email) => {
-  const newUser = { id: userList.length + 1, name, email };
+export const getUserStats = () => {
+  let stats = {
+    totalUsers: 0,
+    activeUsers: 0,
+    activePercentage: 0,
+  };
+
+  userList.forEach((user) => {
+    stats.totalUsers++;
+    if (user.active) {
+      stats.activeUsers++;
+    }
+  });
+
+  if (stats.totalUsers > 0) {
+    stats.activePercentage = (stats.activeUsers / stats.totalUsers) * 100;
+  }
+  return stats;
+};
+
+export const createUser = (data) => {
+  const { name, email } = data;
+  if (!name || !email) {
+    return null;
+  }
+  const newUser = { id: userList.length + 1, name, email, active: true };
   userList.push(newUser);
   return newUser;
 };
 
-export const updateUser = (id, name, email) => {
+export const updateUser = (id, data) => {
+  const { name, email, active } = data;
+  if (!name || !email || typeof active !== "boolean") {
+    return null;
+  }
   const userIndex = userList.findIndex((user) => user.id === parseInt(id));
 
   if (userIndex === -1) {
@@ -19,6 +64,18 @@ export const updateUser = (id, name, email) => {
 
   userList[userIndex].name = name;
   userList[userIndex].email = email;
+  userList[userIndex].active = active;
+  return userList[userIndex];
+};
+
+export const toggleActiveUser = (id, active) => {
+  const userIndex = userList.findIndex((user) => user.id === parseInt(id));
+
+  if (userIndex === -1) {
+    return null;
+  }
+
+  userList[userIndex].active = active;
   return userList[userIndex];
 };
 
