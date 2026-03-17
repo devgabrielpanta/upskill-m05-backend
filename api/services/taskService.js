@@ -56,6 +56,10 @@ export const getTasks = (
   return tasks;
 };
 
+export const getTaskById = (id) => {
+  return taskList.find((task) => task.id === parseInt(id));
+};
+
 export const getTaskStats = () => {
   let stats = {
     totalTasks: 0,
