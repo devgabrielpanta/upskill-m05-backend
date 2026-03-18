@@ -3,8 +3,8 @@ import * as notificationController from "../controllers/notificationController.j
 
 const router = express.Router();
 
-router.get("/", notificationController.getNotifications); // GET /notifications - retorna a lista de todas as notificações.
-router.put("/:id", notificationController.updateNotification); // PUT /notifications/:id - Atualiza os dados de uma notificação existente
-router.delete("/:id", notificationController.deleteNotification); // DELETE /notifications/:id - Remove a notificação com o id informado.
+router.get("/", notificationController.getNotifications);
+router.patch("/:id", notificationController.updateNotification);
+router.delete("/:id", notificationController.deleteNotification);
 
 export default router;

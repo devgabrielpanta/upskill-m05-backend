@@ -1,3 +1,7 @@
+import { getTagById } from "./tagService.js";
+import { deleteAssignmentsByTaskId } from "./assignmentService.js";
+import { deleteCommentsByTaskId } from "./commentService.js";
+
 const taskList = [
   {
     id: 1,
@@ -6,6 +10,7 @@ const taskList = [
     completed: false,
     responsableName: "John Doe",
     completedAt: null,
+    tags: [1],
   },
   {
     id: 2,
@@ -14,6 +19,7 @@ const taskList = [
     completed: true,
     responsableName: "Jane Smith",
     completedAt: "2024-06-01T10:00:00Z",
+    tags: [],
   },
 ];
 
@@ -86,19 +92,15 @@ export const createTask = (title, category, responsableName) => {
     completed: false,
     responsableName,
     completedAt: null,
+    tags: [],
   };
   taskList.push(newTask);
   return newTask;
 };
 
-export const updateTask = (
-  id,
-  title,
-  category,
-  responsableName,
-  completed,
-  completedAt,
-) => {
+export const updateTask = (id, taskData) => {
+  const { title, category, responsableName, completed, completedAt, tags } =
+    taskData;
   const taskIndex = taskList.findIndex((task) => task.id === parseInt(id));
 
   if (taskIndex === -1) {
@@ -110,6 +112,7 @@ export const updateTask = (
   taskList[taskIndex].responsableName = responsableName;
   taskList[taskIndex].completed = completed;
   taskList[taskIndex].completedAt = completedAt;
+  taskList[taskIndex].tags = tags;
 
   return taskList[taskIndex];
 };
@@ -121,6 +124,58 @@ export const deleteTask = (id) => {
     return false;
   }
 
+  deleteAssignmentsByTaskId(id); // ON DELETE CASCADE
+  deleteCommentsByTaskId(id); // ON DELETE CASCADE
   taskList.splice(taskIndex, 1);
   return true;
+};
+
+// ===================================================================
+//                          Task x Tags
+// ===================================================================
+export const getTasksByTagId = (tagId) => {
+  return taskList.filter((task) => task.tags.includes(parseInt(tagId)));
+};
+
+export const getTagsByTaskId = (task) => {
+  return task.tags.map((tagId) => getTagById(tagId));
+};
+
+export const addTagToTask = (taskId, tagId) => {
+  const taskIdInt = parseInt(taskId);
+  const tagIdInt = parseInt(tagId);
+  const tag = getTagById(tagIdInt);
+  const task = getTaskById(taskIdInt);
+  if (!task || !tag) {
+    return null;
+  }
+  if (!task.tags.includes(tagIdInt)) {
+    task.tags.push(tagIdInt);
+  }
+  return task;
+};
+
+export const removeTagFromTask = (taskId, tagId) => {
+  const taskIdInt = parseInt(taskId);
+  const tagIdInt = parseInt(tagId);
+  const tag = getTagById(tagIdInt);
+  const task = getTaskById(taskIdInt);
+  if (!task || !tag) {
+    return null;
+  }
+  const tagIndex = task.tags.indexOf(tagIdInt);
+  if (tagIndex !== -1) {
+    task.tags.splice(tagIndex, 1);
+  }
+  return task;
+};
+
+export const removeTagFromAllTasks = (tagId) => {
+  const tagIdInt = parseInt(tagId);
+  taskList.forEach((task) => {
+    const tagIndex = task.tags.indexOf(tagIdInt);
+    if (tagIndex !== -1) {
+      task.tags.splice(tagIndex, 1);
+    }
+  });
 };

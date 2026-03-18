@@ -1,6 +1,5 @@
 import * as notificationService from "../services/notificationService.js";
 
-// Retorna a lista de todas as notificações criadas no sistema.
 export const getNotifications = async (req, res) => {
   try {
     const notifications = notificationService.getAllNotifications();
@@ -13,7 +12,6 @@ export const getNotifications = async (req, res) => {
   }
 };
 
-// Retorna a lista de todas as notificações de um usuário.
 export const getNotificationsByUserId = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -31,7 +29,6 @@ export const getNotificationsByUserId = async (req, res) => {
   }
 };
 
-// Atualiza os dados de uma notificação existente (ex: marcar como lida enviando { "read": true }).
 export const updateNotification = async (req, res) => {
   try {
     const { read } = req.body;
@@ -49,7 +46,6 @@ export const updateNotification = async (req, res) => {
   }
 };
 
-// Remove a notificação com o id informado.
 export const deleteNotification = async (req, res) => {
   try {
     const { id } = req.params;

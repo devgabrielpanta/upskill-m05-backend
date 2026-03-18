@@ -1,4 +1,6 @@
-import { validUserData } from "../utils/validations.js";
+import { deleteAssignmentsByUserId } from "./assignmentService.js";
+import { deleteCommentsByUserId } from "./commentService.js";
+import { deleteNotificationsByUserId } from "./notificationService.js";
 
 const userList = [
   {
@@ -19,8 +21,28 @@ export const getUserById = (id) => {
   return userList.find((user) => user.id === parseInt(id)) || null;
 };
 
-export const getUsers = () => {
-  return userList;
+export const getUsers = (
+  params = {
+    sort: null,
+    search: null,
+  },
+) => {
+  let users = [...userList];
+  if (params.search) {
+    const searchLower = params.search.toLowerCase();
+    users = users.filter((user) =>
+      user.name.toLowerCase().includes(searchLower),
+    );
+  }
+  switch (params.sort) {
+    case "desc":
+      users.sort((a, b) => b.name.localeCompare(a.name));
+      break;
+    default:
+      users.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+  }
+  return users;
 };
 
 export const getUserStats = () => {
@@ -43,52 +65,34 @@ export const getUserStats = () => {
   return stats;
 };
 
-export const createUser = (name, email) => {
-  const userData = validUserData(name, email);
-  if (!userData) {
-    return null;
-  }
+export const createUser = (userData) => {
   const newUser = { id: userList.length + 1, ...userData };
   userList.push(newUser);
   return newUser;
 };
 
-export const updateUser = (id, name, email, active) => {
-  const { name, email, active } = data;
-  const userData = validUserData(name, email, active);
-  if (!userData) {
-    return null;
-  }
-  const userIndex = userList.findIndex((user) => user.id === parseInt(id));
+export const updateUser = (id, userData) => {
+  const userIndex = userList.findIndex((user) => user.id === parseInt(id)); // User exists since we check it in middleware
 
-  if (userIndex === -1) {
-    return null;
-  }
-
-  userList[userIndex].name = name;
-  userList[userIndex].email = email;
-  userList[userIndex].active = active;
+  userList[userIndex].name = userData.name;
+  userList[userIndex].email = userData.email;
+  userList[userIndex].active = userData.active;
   return userList[userIndex];
 };
 
 export const toggleActiveUser = (id, active) => {
-  const userIndex = userList.findIndex((user) => user.id === parseInt(id));
-
-  if (userIndex === -1) {
-    return null;
-  }
+  const userIndex = userList.findIndex((user) => user.id === parseInt(id)); // User exists since we check it in middleware
 
   userList[userIndex].active = active;
   return userList[userIndex];
 };
 
 export const deleteUser = (id) => {
-  const userIndex = userList.findIndex((user) => user.id === parseInt(id));
+  const userIndex = userList.findIndex((user) => user.id === parseInt(id)); // User exists since we check it in middleware
 
-  if (userIndex === -1) {
-    return false;
-  }
+  deleteAssignmentsByUserId(id); // ON DELETE CASCADE
+  deleteCommentsByUserId(id); // ON DELETE CASCADE
+  deleteNotificationsByUserId(id); // ON DELETE CASCADE
 
   userList.splice(userIndex, 1);
-  return true;
 };

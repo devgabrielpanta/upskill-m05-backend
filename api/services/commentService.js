@@ -60,3 +60,15 @@ export const deleteComment = (id) => {
   commentList.splice(index, 1);
   return true;
 };
+
+export const deleteCommentsByTaskId = (taskId) => {
+  commentList = commentList.filter(
+    (comment) => comment.taskId !== parseInt(taskId),
+  );
+};
+
+export const deleteCommentsByUserId = (userId) => {
+  commentList = commentList.filter(
+    (comment) => comment.userId !== parseInt(userId),
+  );
+};

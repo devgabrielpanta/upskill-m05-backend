@@ -1,48 +1,57 @@
-# Backend — Mini ClickUp
----
+# 🧩 Backend — Mini ClickUp
 
-**_TO DO_**
-
----
-4. Notifications
-5. Tags
-6. Favorites
-7. Indentação.
+- Autor - Gabriel: [@devgabrielpanta](https://www.github.com/devgabrielpanta)
+- Repositorio ➡️ [Acessar repositorio](https://github.com/devgabrielpanta/upskill-m05-backend)
 
 ---
 
-**_Descrição_**
+## 📋 Sobre o Projeto
 
----
-## Disclaimer
+Este é um **projeto acadêmico** desenvolvido com o objetivo de criar uma API simples que imita um serviço para uma plataforma de gestão de tarefas (inspirado em ferramentas como o ClickUp), como parte do **Módulo 05 - Backend: Node.js e APIs do programa UPSKILL**.
 
+Esta **API RESTful foi construída utilizando Node.js e Express.js, operando com dados em memória**. O sistema permite a gestão do ciclo de vida de tarefas, incluindo a criação de utilizadores, atribuição de responsáveis, adição de comentários, categorização com tags e um sistema de notificações. O **foco principal** do desenvolvimento foi aplicar conceitos práticos de roteamento, arquitetura em camadas (Routes, Controllers e Services), middlewares e boas práticas de organização de código.
 
-## Premissas Adotadas
+#### ⚠️ Disclaimer
 
-**Tarefas:**
-* Campos obrigatórios: `title` e `category`.
-* Só pode ser adicionada se houver um usuário como responsável.
-* Não é marcada como completa ao ser adicionada (status padrão: pendente/`false`).
-* Pode ser atribuída a um ou mais utilizadores além do responsável.
+Este repositório contém um projeto acadêmico desenvolvido para fins de avaliação. É importante salientar que as tecnologias utilizadas, a arquitetura do código e a lógica de negócio foram **estritamente determinadas pelos requisitos do professor e do enunciado**, não refletindo necessariamente as minhas escolhas técnicas num cenário de produção real (como, por exemplo, a adoção de JavaScript puro em vez de TypeScript).
 
-**Utilizadores:**
-* Campos e validações padrão de usuário (nome, email, etc.).
+Para a aprovação neste módulo, as seguintes premissas e restrições técnicas tiveram de ser obrigatoriamente seguidas:
 
-**User actions:**
-* CRUD assignments (usuários atribuídos a tarefas)              <-- pending
-* Marcar/Desmarcar uma tarefa como favorita.                    <-- pending
-* CRUD comentário em texto na tarefa.                           <-- pending
-* CRUD tags (id/title).                                         <-- pending
-* Atribuir/Desvincular tag a tarefa.                            <-- pending
-* Ver tarefas por tag.                                          <-- pending
-* Ver tarefas favoritas.                                        <-- pending
-
-**System actions:**
-* Notificar o utilizador sobre alterações de comentários.       <-- pending
+- **Stack e Retorno:** Utilização exclusiva de Node.js com Express, com todas as respostas padronizadas em JSON.
+- **Persistência Volátil:** Todos os dados devem ser mantidos em memória através de arrays, simulando o comportamento de uma base de dados, com IDs gerados automaticamente para todas as entidades.
+- **Escopo Inflexível:** Entrega exata de todos os endpoints mencionados em aula e nos exercícios propostos.
 
 ---
 
-## Estrutura do Projeto
+## 📌 Premissas Adotadas
+
+#### 📋 Tarefas:
+- Campos obrigatórios: `title` e `category`.
+- Só pode ser adicionada se houver um usuário como responsável.
+- Não é marcada como completa ao ser adicionada (status padrão: pendente/`false`).
+- Pode ser atribuída a um ou mais utilizadores além do responsável.
+- Pode ser etiquetada com uma ou mais tags.
+
+#### 👥 Utilizadores:
+- Campos e validações padrão de usuário (nome, email, status ativo/inativo).
+
+#### 🛠️ Ações do Utilizador:
+- CRUD completo de itens listados (Criar, Atualizar, Remover e Listar todos, sem rotas de consulta individual por ID).
+- CRUD assignments (usuários atribuídos a tarefas).
+- CRUD comentários em texto na tarefa.
+- CRUD tags (id/title/color).
+- Atribuir/Desvincular tag a tarefa.
+- Ver tarefas por tag.
+- Consultar e gerir as suas próprias notificações (marcar como lida ou remover).
+
+#### ⚙️ Ações do Sistema:
+- Notificar automaticamente o utilizador sobre a adição de novos comentários nas suas tarefas.
+- Gerar estatísticas sobre Tarefas (totais, pendentes, concluídas).
+- Gerar estatísticas sobre Utilizadores (totais, ativos, percentagem de atividade).
+
+---
+
+## 📂 Estrutura do Projeto
 
 A arquitetura segue o padrão em camadas, separando rotas, controladores, serviços e modelos de dados, além de middlewares para segurança e tratamento de erros.
 
@@ -51,37 +60,54 @@ api/
 ├─ controllers/
 │  ├─ taskController.js
 │  ├─ userController.js
-│  ├─ commentController.js              
-│  ├─ favoriteController.js             
-│  ├─ notificationController.js         
-│  └─ tagController.js                  
+│  ├─ commentController.js
+│  ├─ notificationController.js
+│  ├─ assignmentController.js
+│  └─ tagController.js
 ├─ middlewares/
-│  └─ checkUserExists.js
-├─ models/                              
-│  ├─ Task.js
-│  ├─ User.js
-│  ├─ Comment.js
-│  ├─ Notification.js
-│  └─ Tag.js
+│  └─ resolveEntityParam.js
 ├─ routes/
 │  ├─ userRoutes.js
 │  ├─ taskRoutes.js
-│  ├─ favoriteRoutes.js                
-│  ├─ commentRoutes.js                 
-│  ├─ notificationRoutes.js            
-│  └─ tagRoutes.js                     
+│  ├─ commentRoutes.js
+│  ├─ notificationRoutes.js
+│  ├─ assignmentRoutes.js
+│  └─ tagRoutes.js
 ├─ services/
 │  ├─ taskService.js
 │  ├─ userService.js
-│  ├─ favoriteService.js               
-│  ├─ notificationService.js           
-│  ├─ tagService.js                    
-│  └─ commentService.js                
+│  ├─ notificationService.js
+│  ├─ assignmentService.js
+│  ├─ tagService.js
+│  └─ commentService.js
 ├─ utils/
 │  ├─ validations.js
 │  └─ validDatatype.js
 └─ main.js
 ```
+
+---
+
+## 🚀 Como Executar o Projeto
+
+#### Pré-requisitos
+
+- **Node.js** instalado na sua máquina.
+- Um cliente de API como **Insomnia** ou **Postman** para testar os endpoints.
+
+#### Passos para inicialização
+
+1. **Abra o terminal** na pasta raiz do projeto.
+2. **Instale as dependências** do projeto (Express.js) executando:
+   `npm install`
+   _(Nota: Certifique-se de que o seu `package.json` possui a propriedade `"type": "module"` para suportar os imports modernos)._
+
+3. **Inicie o servidor** executando:
+   `npm run start`
+
+4. O servidor estará operacional e a escutar requisições em: `http://localhost:3000`
+
+---
 
 # API Routes
 
@@ -90,12 +116,13 @@ api/
 ## Users
 
 ### Consultar Usuários
-*Nota: Rotas específicas como `/stats` devem ser registradas antes de rotas com parâmetros como `/:id`.*
+
+_Nota: Rotas específicas como `/stats` devem ser registradas antes de rotas com parâmetros como `/:id`._
 
 **✅ GET /users/stats** Retorna estatísticas agregadas relacionadas aos usuários.
 
 **✅ GET /users** Retorna a lista de todos os usuários cadastrados.  
-*Query params opcionais:* `?sort=asc|desc&search=nome`
+_Query params opcionais:_ `?sort=asc|desc&search=nome`
 
 ### Criar, Atualizar e Remover Usuários
 
@@ -113,7 +140,11 @@ api/
 
 ### User Notifications
 
-**❌ GET /users/:id/notifications** Retorna a lista de todas as notificações de um usuário.
+**✅ GET /users/:id/notifications** Retorna a lista de todas as notificações de um usuário.
+
+### User x Assignments
+
+**✅ GET /users/:id/assignments** Retorna a lista de todas as tarefas às quais o usuário foi atribuído.
 
 ---
 
@@ -124,7 +155,7 @@ api/
 **✅ GET /tasks/stats** Retorna estatísticas agregadas sobre as tarefas (ex: concluídas vs pendentes).
 
 **✅ GET /tasks** Retorna a lista de todas as tarefas.  
-*Query params opcionais:* `?sort=asc|desc&search=titulo&done=true`
+_Query params opcionais:_ `?sort=asc|desc&search=titulo&done=true`
 
 ### Criar, Atualizar e Remover Tarefas
 
@@ -138,7 +169,23 @@ api/
 
 **✅ GET /tasks/:id/comments** Retorna a lista de comentários de uma tarefa específica.
 
-**✅ POST /tasks/:id/comments** Cria um novo comentário em uma tarefa. O `userId` e o texto do comentário devem ser enviados no `body` da requisição.
+**✅ POST /tasks/:id/comments/:userId** Cria um novo comentário em uma tarefa.
+
+### Task x Tags
+
+**✅ GET /tasks/:id/tags** Retorna as tags de uma tarefa específica.
+
+**✅ POST /tasks/:id/tags/:tagId** Associa uma tag existente a uma tarefa.
+
+**✅ DELETE /tasks/:id/tags/:tagId** Remove uma tag específica de uma tarefa.
+
+### Task x Assignments
+
+**✅ GET /tasks/:id/assignments** Retorna a lista de todos os usuários atribuídos a uma tarefa específica.
+
+**✅ POST /tasks/:id/assignments/:userId** Atribui um usuário a uma tarefa.
+
+**✅ DELETE /tasks/:id/assignments/:userId** Remove a atribuição de um usuário específico de uma tarefa.
 
 ---
 
@@ -152,43 +199,33 @@ api/
 
 ---
 
-## Favorite Tasks
-
-**❌ GET /users/:userId/favorites** Retorna a lista de tarefas favoritas de um usuário específico.
-
-**❌ POST /users/:userId/favorites** Marca uma tarefa como favorita para o usuário. O `taskId` deve ser enviado no `body` da requisição.
-
-**❌ DELETE /users/:userId/favorites/:taskId** Remove uma tarefa específica da lista de favoritas do usuário.
-
----
-
 ## Tags
 
-### Gerenciar Tags Globais
+**✅ GET /tags** Retorna a lista de todas as tags criadas no sistema.
 
-**❌ GET /tags** Retorna a lista de todas as tags criadas no sistema.
+**✅ GET /tags/:id/tasks** Retorna a lista de tarefas marcadas com uma tag específica.
 
-**❌ POST /tags** Cria uma nova tag.
+**✅ POST /tags** Cria uma nova tag.
 
-**❌ PUT /tags/:id** Atualiza os dados de uma tag existente (ex: cor, título).
+**✅ PUT /tags/:id** Atualiza os dados de uma tag existente (ex: cor, título).
 
-**❌ DELETE /tags/:id** Remove a tag do sistema.
-
-### Associação de Tags a Tarefas
-
-**❌ GET /tags/:id/tasks** Retorna todas as tarefas associadas a uma tag específica.
-
-**❌ POST /tasks/:taskId/tags** Associa uma tag existente a uma tarefa. O `tagId` deve ser enviado no `body`.
-
-**❌ DELETE /tasks/:taskId/tags/:tagId** Remove uma tag específica de uma tarefa.
+**✅ DELETE /tags/:id** Remove a tag do sistema.
 
 ---
 
 ## Notifications
-*Nota: Notificações são criadas automticamente pelo sistema então não há rota para PUT.*
 
-**❌ GET /notifications** Retorna a lista de todas as notificações criadas no sistema.
 
-**❌ PATCH /notifications/:id** Atualiza os dados de uma notificação existente (ex: marcar como lida enviando `{ "read": true }`).
+**✅ GET /notifications** Retorna a lista de todas as notificações criadas no sistema.
 
-**❌ DELETE /notifications/:id** Remove a notificação com o `id` informado.
+**✅ PATCH /notifications/:id** Atualiza os dados de uma notificação existente (ex: marcar como lida enviando `{ "read": true }`).
+
+**✅ DELETE /notifications/:id** Remove a notificação com o `id` informado.
+
+---
+
+## Assignments
+
+**✅ GET /assignments** Retorna a lista de todas as atribuições cadastradas no sistema.
+
+**✅ DELETE /assignments/:id** Remove a atribuição com o `id` informado.

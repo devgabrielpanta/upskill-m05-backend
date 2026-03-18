@@ -1,7 +1,6 @@
 import * as commentService from "../services/commentService.js";
 import { createNotification } from "../services/notificationService.js";
 
-// Retorna a lista de todos os comentários.
 export const getComments = async (req, res) => {
   try {
     const comments = commentService.getAllComments();
@@ -14,11 +13,10 @@ export const getComments = async (req, res) => {
   }
 };
 
-// Retorna a lista de comentários de uma tarefa específica.
 export const getCommentsByTaskId = async (req, res) => {
   try {
-    const { taskId } = req.params;
-    const comments = commentService.getCommentsByTaskId(taskId);
+    const { id } = req.params;
+    const comments = commentService.getCommentsByTaskId(id);
     if (comments.length === 0) {
       return res
         .status(404)
@@ -32,7 +30,6 @@ export const getCommentsByTaskId = async (req, res) => {
   }
 };
 
-// Retorna todos os comentários associados a um utilizador específico.
 export const getCommentsByUserId = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -50,22 +47,23 @@ export const getCommentsByUserId = async (req, res) => {
   }
 };
 
-// Cria um novo comentário em uma tarefa. O userId e o texto do comentário devem ser enviados no body da requisição.
 export const createComment = async (req, res) => {
   try {
-    const { taskId } = req.params;
-    const { userId, text } = req.body;
+    const { id } = req.params;
+    const { text } = req.body;
+    const userId = req.user.id; // Middleware resolveUser validate e attach user to req
+
     if (!userId || !text) {
       return res.status(400).send({ message: "Missing userId or text" });
     }
-    const newComment = commentService.createComment(taskId, userId, text);
+    const newComment = commentService.createComment(id, userId, text);
     if (!newComment) {
       return res.status(400).send({ message: "Invalid taskId or userId" });
     }
     // Notificar o usuário que um novo comentário foi adicionado à tarefa
     const notification = createNotification(
       userId,
-      `Um novo comentário foi adicionado à tarefa id: ${taskId}!`,
+      `Um novo comentário foi adicionado à tarefa id: ${id}!`,
     );
     return res.status(201).send({ comment: newComment, notification });
   } catch (error) {
@@ -73,7 +71,6 @@ export const createComment = async (req, res) => {
   }
 };
 
-// Atualiza o texto de um comentário existente.
 export const updateComment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -91,7 +88,6 @@ export const updateComment = async (req, res) => {
   }
 };
 
-// Remove o comentário com o id informado.
 export const deleteComment = async (req, res) => {
   try {
     const { id } = req.params;

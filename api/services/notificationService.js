@@ -1,5 +1,3 @@
-import { getUserById } from "./userService.js";
-
 let notificationList = [
   { id: 1, userId: 1, message: "Tarefa 1 foi atualizada", read: false },
   { id: 2, userId: 2, message: "Tarefa 2 foi concluída", read: false },
@@ -27,7 +25,6 @@ export const markNotificationAsRead = (notificationId, read) => {
 };
 
 export const createNotification = (userId, message) => {
-  // User já vem validado do processo de comment
   const newNotification = {
     id: notificationList.length + 1,
     userId: parseInt(userId),
@@ -47,4 +44,10 @@ export const deleteNotification = (notificationId) => {
   }
   notificationList.splice(index, 1);
   return true;
+};
+
+export const deleteNotificationsByUserId = (userId) => {
+  notificationList = notificationList.filter(
+    (notification) => notification.userId !== parseInt(userId),
+  );
 };
