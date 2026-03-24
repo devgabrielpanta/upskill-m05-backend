@@ -7,19 +7,19 @@
 
 ## 📋 Sobre o Projeto
 
-Este é um **projeto acadêmico** desenvolvido com o objetivo de criar uma API simples que imita um serviço para uma plataforma de gestão de tarefas (inspirado em ferramentas como o ClickUp), como parte do **Módulo 05 - Backend: Node.js e APIs do programa UPSKILL**.
+Este é um projeto acadêmico desenvolvido com o objetivo de criar uma API simples que imita um serviço para uma plataforma de gestão de tarefas (inspirado em ferramentas como o ClickUp), como parte do Módulo 05 - Backend: Node.js e APIs do programa UPSKILL.
 
-Esta **API RESTful foi construída utilizando Node.js e Express.js, operando com dados em memória**. O sistema permite a gestão do ciclo de vida de tarefas, incluindo a criação de utilizadores, atribuição de responsáveis, adição de comentários, categorização com tags e um sistema de notificações. O **foco principal** do desenvolvimento foi aplicar conceitos práticos de roteamento, arquitetura em camadas (Routes, Controllers e Services), middlewares e boas práticas de organização de código.
+Esta API RESTful foi construída utilizando Node.js e Express.js, operando com uma base de dados relacional MySQL. O sistema permite a gestão do ciclo de vida de tarefas, incluindo a criação de utilizadores, atribuição de responsáveis, adição de comentários, categorização com tags e um sistema de notificações. O foco principal do desenvolvimento foi aplicar conceitos práticos de roteamento, interação segura com banco de dados (proteção contra SQL Injection), arquitetura em camadas (Routes, Controllers, Services e Repositories), middlewares e boas práticas de organização de código.
 
 #### ⚠️ Disclaimer
 
-Este repositório contém um projeto acadêmico desenvolvido para fins de avaliação. É importante salientar que as tecnologias utilizadas, a arquitetura do código e a lógica de negócio foram **estritamente determinadas pelos requisitos do professor e do enunciado**, não refletindo necessariamente as minhas escolhas técnicas num cenário de produção real (como, por exemplo, a adoção de JavaScript puro em vez de TypeScript).
+Este repositório contém um projeto acadêmico desenvolvido para fins de avaliação. É importante salientar que as tecnologias utilizadas, a arquitetura do código e a lógica de negócio foram estritamente determinadas pelos requisitos do professor e do enunciado, não refletindo necessariamente as minhas escolhas técnicas num cenário de produção real (como, por exemplo, a adoção de JavaScript puro em vez de TypeScript, ou o uso de raw queries SQL em vez de um ORM).
 
 Para a aprovação neste módulo, as seguintes premissas e restrições técnicas tiveram de ser obrigatoriamente seguidas:
 
 - **Stack e Retorno:** Utilização exclusiva de Node.js com Express, com todas as respostas padronizadas em JSON.
-- **Persistência Volátil:** Todos os dados devem ser mantidos em memória através de arrays, simulando o comportamento de uma base de dados, com IDs gerados automaticamente para todas as entidades.
-- **Escopo Inflexível:** Entrega exata de todos os endpoints mencionados em aula e nos exercícios propostos.
+- **Persistência Relacional:** Integração obrigatória com banco de dados MySQL utilizando a biblioteca mysql2, estruturando as tabelas via scripts DDL e consumindo os dados através do padrão Repository.
+- **Escopo Inflexível:** Entrega exata de todos os endpoints e lógicas de negócio mencionados em aula e nos exercícios propostos.
 
 ---
 
@@ -53,35 +53,48 @@ Para a aprovação neste módulo, as seguintes premissas e restrições técnica
 
 ## 📂 Estrutura do Projeto
 
-A arquitetura segue o padrão em camadas, separando rotas, controladores, serviços e modelos de dados, além de middlewares para segurança e tratamento de erros.
+A arquitetura segue o padrão em camadas, separando rotas, controladores, serviços e repositório de dados, além de middlewares para segurança e tratamento de erros.
 
 ```javascript
 api/
 ├─ controllers/
-│  ├─ taskController.js
-│  ├─ userController.js
+│  ├─ assignmentController.js
 │  ├─ commentController.js
 │  ├─ notificationController.js
-│  ├─ assignmentController.js
-│  └─ tagController.js
+│  ├─ tagController.js
+│  ├─ taskController.js
+│  ├─ taskTagController.js
+│  └─ userController.js
+├─ lib/
+│  └─ db.js
 ├─ middlewares/
 │  └─ resolveEntityParam.js
+├─ repositories/
+│  ├─ assignmentRepository.js
+│  ├─ commentRepository.js
+│  ├─ notificationRepository.js
+│  ├─ tagRepository.js
+│  ├─ taskRepository.js
+│  ├─ taskTagRepository.js
+│  └─ userRepository.js
 ├─ routes/
-│  ├─ userRoutes.js
-│  ├─ taskRoutes.js
+│  ├─ assignmentRoutes.js
 │  ├─ commentRoutes.js
 │  ├─ notificationRoutes.js
-│  ├─ assignmentRoutes.js
-│  └─ tagRoutes.js
+│  ├─ tagRoutes.js
+│  ├─ taskRoutes.js
+│  └─ userRoutes.js
 ├─ services/
-│  ├─ taskService.js
-│  ├─ userService.js
-│  ├─ notificationService.js
 │  ├─ assignmentService.js
+│  ├─ commentService.js
+│  ├─ notificationService.js
 │  ├─ tagService.js
-│  └─ commentService.js
+│  ├─ taskService.js
+│  ├─ taskTagService.js
+│  └─ userService.js
 ├─ utils/
 │  ├─ validations.js
+│  ├─ parseDatatypes.js
 │  └─ validDatatype.js
 └─ main.js
 ```
@@ -93,14 +106,28 @@ api/
 #### Pré-requisitos
 
 - **Node.js** instalado na sua máquina.
+- **MySQL** instalado e em execução localmente ou remotamente.
+- **MySQL Workbench** (ou outro cliente de gestão de base de dados da sua preferência) - *Opcional, mas recomendado*.
 - Um cliente de API como **Insomnia** ou **Postman** para testar os endpoints.
 
-#### Passos para inicialização
+#### Configuração da Base de Dados
+
+1. Na raiz do projeto, aceda à pasta `.database/`.
+2. Abra o seu cliente MySQL e execute o script `ddl-create-tables.sql` para criar a base de dados e todas as tabelas necessárias.
+3. *(Opcional)* Para facilitar os testes, execute o script `data-mockup.sql` para popular as tabelas com dados iniciais (mock).
+
+#### Variáveis de Ambiente
+
+1. Localize o ficheiro `.env.public` na raiz do repositório.
+2. Crie uma cópia deste ficheiro e renomeie-a para `.env` (este ficheiro será ignorado pelo Git).
+3. Preencha as variáveis no `.env` com as suas credenciais de acesso ao MySQL (ex: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`).
+
+#### Passos para Inicialização do Servidor
 
 1. **Abra o terminal** na pasta raiz do projeto.
-2. **Instale as dependências** do projeto (Express.js) executando:
+2. **Instale as dependências** do projeto executando:
    `npm install`
-   _(Nota: Certifique-se de que o seu `package.json` possui a propriedade `"type": "module"` para suportar os imports modernos)._
+   *(Nota: Certifique-se de que o seu `package.json` possui a propriedade `"type": "module"` para suportar os imports modernos do ES Modules).*
 
 3. **Inicie o servidor** executando:
    `npm run start`
@@ -162,6 +189,8 @@ _Query params opcionais:_ `?sort=asc|desc&search=titulo&done=true`
 **✅ POST /tasks** Cria uma nova tarefa. O ID do usuário criador deve vir preferencialmente do token de autenticação ou no `body` da requisição.
 
 **✅ PUT /tasks/:id** Atualiza completamente todos os dados da tarefa.
+
+**✅ PATCH /tasks/:id/complete** Altera o status de finalizado da tarefa.
 
 **✅ DELETE /tasks/:id** Remove a tarefa com o `id` informado.
 

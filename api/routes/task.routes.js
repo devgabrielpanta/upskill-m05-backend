@@ -1,6 +1,8 @@
 import express from "express";
-import * as taskController from "../controllers/taskController.js";
-import * as commentController from "../controllers/commentController.js";
+import * as taskController from "../controllers/task.controller.js";
+import * as commentController from "../controllers/comment.controller.js";
+import * as taskTagController from "../controllers/taskTag.controller.js";
+import * as assignmentController from "../controllers/assignment.controller.js";
 import { resolveUser } from "../middlewares/resolveEntityParam.js";
 
 const router = express.Router();
@@ -18,15 +20,16 @@ router.get("/", taskController.getTasks);
 // ===================================================================
 router.get("/stats", taskController.getTaskStats);
 router.post("/", taskController.createTask);
-router.put("/:id", taskController.updateTask);
-router.delete("/:id", taskController.deleteTask);
+router.put("/:taskId", taskController.updateTask);
+router.patch("/:taskId/complete", taskController.toggleTaskCompleted);
+router.delete("/:taskId", taskController.deleteTask);
 
 // ===================================================================
 //                        Task x Comments
 // ===================================================================
-router.get("/:id/comments", commentController.getCommentsByTaskId);
+router.get("/:taskId/comments", commentController.getCommentsByTaskId);
 router.post(
-  "/:id/comments/:userId",
+  "/:taskId/comments/:userId",
   resolveUser("userId"),
   commentController.createComment,
 );
@@ -34,23 +37,23 @@ router.post(
 // ===================================================================
 //                        Task x Tags
 // ===================================================================
-router.get("/:id/tags", taskController.getTagsByTaskId);
-router.post("/:id/tags/:tagId", taskController.addTagToTask);
-router.delete("/:id/tags/:tagId", taskController.removeTagFromTask);
+router.get("/:taskId/tags", taskTagController.getTagsByTaskId);
+router.post("/:taskId/tags/:tagId", taskTagController.addTagToTask);
+router.delete("/:taskId/tags/:tagId", taskTagController.removeTagFromTask);
 
 // ===================================================================
 //                        Task x Assignments
 // ===================================================================
-router.get("/:id/assignments", taskController.getAssignmentsByTaskId);
+router.get("/:taskId/assignments", assignmentController.getAssignmentsByTaskId);
 router.post(
-  "/:id/assignments/:userId",
+  "/:taskId/assignments/:userId",
   resolveUser("userId"),
-  taskController.assignTaskToUser,
+  assignmentController.assignTaskToUser,
 );
 router.delete(
-  "/:id/assignments/:userId",
+  "/:taskId/assignments/:userId",
   resolveUser("userId"),
-  taskController.removeTaskFromUser,
+  assignmentController.removeTaskFromUser,
 );
 
 export default router;
