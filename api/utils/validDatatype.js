@@ -7,6 +7,12 @@ export const isString = (value) => {
   return typeof value === "string" && value.trim() !== "";
 };
 
+export const isTrue = (isRead) => String(isRead) === "true";
+
 export const isBoolean = (value) => {
-  return typeof value === "boolean";
+  return (
+    typeof value === "boolean" ||
+    String(value) === "true" ||
+    String(value) === "false"
+  );
 };

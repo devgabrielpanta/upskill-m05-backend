@@ -1,7 +1,8 @@
 import express from "express";
-import * as userController from "../controllers/userController.js";
-import * as commentController from "../controllers/commentController.js";
-import * as notificationController from "../controllers/notificationController.js";
+import * as userController from "../controllers/user.controller.js";
+import * as commentController from "../controllers/comment.controller.js";
+import * as notificationController from "../controllers/notification.controller.js";
+import * as assignmentController from "../controllers/assignment.controller.js";
 import { resolveUser } from "../middlewares/resolveEntityParam.js";
 
 const router = express.Router();
@@ -13,19 +14,20 @@ router.get("/stats", userController.getUserStats);
 // ===================================================================
 router.get("/", userController.getUsers);
 router.post("/", userController.createUser);
-router.use("/:id", resolveUser("id")); // Middleware to check if user exists for routes with :id
-router.put("/:id", userController.updateUser);
-router.patch("/:id", userController.toggleActiveUser);
-router.delete("/:id", userController.deleteUser);
+
+router.use("/:userId", resolveUser("userId"));
+router.put("/:userId", userController.updateUser);
+router.patch("/:userId", userController.toggleActiveUser);
+router.delete("/:userId", userController.deleteUser);
 
 // ===================================================================
 //              User's Comments, Notifications, Assignments
 // ===================================================================
-router.get("/:id/comments", commentController.getCommentsByUserId);
+router.get("/:userId/comments", commentController.getCommentsByUserId);
 router.get(
-  "/:id/notifications",
+  "/:userId/notifications",
   notificationController.getNotificationsByUserId,
 );
-router.get("/:id/assignments", userController.getUserAssignments);
+router.get("/:userId/assignments", assignmentController.getUserAssignments);
 
 export default router;

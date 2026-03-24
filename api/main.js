@@ -1,10 +1,12 @@
 import express from "express";
-import assignmentRoutes from "./routes/assignmentRoutes.js";
-import commentRoutes from "./routes/commentRoutes.js";
-import notificationRoutes from "./routes/notificationRoutes.js";
-import tagRoutes from "./routes/tagRoutes.js";
-import taskRoutes from "./routes/taskRoutes.js";
-import userRoutes from "./routes/userRoutes.js";
+import assignmentRoutes from "./routes/assignment.routes.js";
+import commentRoutes from "./routes/comment.routes.js";
+import notificationRoutes from "./routes/notification.routes.js";
+import tagRoutes from "./routes/tag.routes.js";
+import taskRoutes from "./routes/task.routes.js";
+import userRoutes from "./routes/user.routes.js";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = express();
 app.use(express.json());
