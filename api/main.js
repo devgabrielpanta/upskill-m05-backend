@@ -6,10 +6,12 @@ import tagRoutes from "./routes/tag.routes.js";
 import taskRoutes from "./routes/task.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import dotenv from "dotenv";
+import cors from "cors";
 dotenv.config();
 
 const app = express();
 app.use(express.json());
+app.use(cors());
 
 app.use("/tasks", taskRoutes);
 app.use("/users", userRoutes);

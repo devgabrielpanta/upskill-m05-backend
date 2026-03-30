@@ -14,8 +14,9 @@ export const createUser = async (req, res) => {
     }
 
     const newUser = await userService.createUser(userData.name, userData.email);
+    const newUserData = await userService.getUserById(newUser.id);
 
-    return res.status(201).json({ user: newUser });
+    return res.status(201).json({ user: newUserData });
   } catch (error) {
     console.log("Error creating user:", error);
     return res.status(500).json({ message: "Error creating user" });
